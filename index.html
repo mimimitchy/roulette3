@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ルーレット</title>
+
+<style>
+
+body{
+    margin:0;
+    padding:20px;
+    background:white;
+    color:black;
+    font-family:sans-serif;
+    text-align:center;
+}
+
+textarea{
+    width:90%;
+    height:90px;
+    font-size:20px;
+    border-radius:10px;
+    padding:10px;
+}
+
+button{
+    margin-top:20px;
+    padding:12px 28px;
+    font-size:20px;
+    border:none;
+    border-radius:10px;
+    background:gold;
+    font-weight:bold;
+}
+
+#wheelWrap{
+    position:relative;
+    width:320px;
+    height:320px;
+    margin:30px auto;
+}
+
+#pointer{
+    position:absolute;
+    top:-5px;
+    left:50%;
+    transform:translateX(-50%);
+    z-index:10;
+
+    width:0;
+    height:0;
+
+    border-left:18px solid transparent;
+    border-right:18px solid transparent;
+    border-top:35px solid yellow;
+}
+
+#wheel{
+    position:relative;
+
+    width:300px;
+    height:300px;
+
+    border-radius:50%;
+    border:8px solid white;
+
+    margin:auto;
+
+    overflow:hidden;
+
+    transition:
+    transform 7s cubic-bezier(0.08,0.9,0.15,1);
+}
+
+.label{
+    position:absolute;
+
+    left:50%;
+    top:50%;
+
+    transform-origin:0 0;
+
+    font-size:22px;
+    font-weight:bold;
+
+    color:white;
+
+    text-shadow:
+    1px 1px 3px black;
+}
+
+#result{
+    margin-top:25px;
+    font-size:32px;
+    font-weight:bold;
+}
+
+</style>
+</head>
+
+<body>
+
+<h1>3択ルーレット</h1>
+
+<p>3行入力してください</p>
+
+<textarea id="items">ハズレ
+大当たり
+微妙</textarea>
+
+<br>
+
+<button onclick="createWheel()">
+作成
+</button>
+
+<div id="wheelWrap">
+
+<div id="pointer"></div>
+
+<div id="wheel"></div>
+
+</div>
+
+<button onclick="spin()">
+START
+</button>
+
+<div id="result"></div>
+
+<script>
+
+const colors = [
+"#ff4d4d",
+"#4da6ff",
+"#66ff66"
+];
+
+let itemList = [];
+
+let currentRotation = 0;
+
+function createWheel(){
+
+    const text =
+        document
+        .getElementById("items")
+        .value;
+
+    itemList =
+        text
+        .split("\n")
+        .map(x => x.trim())
+        .filter(x => x);
+
+    if(itemList.length !== 3){
+        alert("3個入力してください");
+        return;
+    }
+
+    const wheel =
+        document.getElementById("wheel");
+
+    wheel.innerHTML = "";
+
+    const deg = 120;
+
+    wheel.style.background =
+    `
+    conic-gradient(
+        ${colors[0]} 0deg 120deg,
+        ${colors[1]} 120deg 240deg,
+        ${colors[2]} 240deg 360deg
+    )
+    `;
+
+    for(let i=0;i<3;i++){
+
+        const label =
+            document.createElement("div");
+
+        label.className = "label";
+
+        label.innerText =
+            itemList[i];
+
+        const angle =
+            (120 * i) + 60;
+
+        label.style.transform =
+        `
+        rotate(${angle}deg)
+        translate(90px)
+        rotate(90deg)
+        `;
+
+        wheel.appendChild(label);
+    }
+}
+
+function spin(){
+
+    // 必ず2番目
+    const index = 1;
+
+    // 3択なので120度ずつ
+    const deg = 120;
+
+    // 2番目エリア内でランダム
+    const stopAngle =
+        120 + (Math.random() * 120);
+
+    // 針を上に合わせる
+    const rotateTo =
+        270 - stopAngle;
+
+    // 毎回リセットして回転
+    const finalRotation =
+        2160 + rotateTo;
+
+    const wheel =
+        document.getElementById("wheel");
+
+    wheel.style.transition = "none";
+    wheel.style.transform = "rotate(0deg)";
+
+    // 一瞬待ってから回す
+    setTimeout(() => {
+
+        wheel.style.transition =
+        "transform 4s cubic-bezier(0.15,0.85,0.2,1)";
+
+        wheel.style.transform =
+        `rotate(${finalRotation}deg)`;
+
+    }, 10);
+
+    setTimeout(() => {
+
+        document
+        .getElementById("result")
+        .innerText =
+        "結果：" + itemList[index];
+
+    }, 4200);
+}
+createWheel();
+
+</script>
+
+</body>
+</html>
